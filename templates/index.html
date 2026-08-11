@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disease Prediction System</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #065f46 50%, #0f172a 100%);
+            padding: 40px 20px;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header .icon {
+            font-size: 50px;
+            margin-bottom: 8px;
+            display: inline-block;
+            filter: drop-shadow(0 4px 12px rgba(16, 185, 129, 0.4));
+        }
+
+        .header h1 {
+            font-size: 34px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #34d399, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.25));
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 30px;
+            text-align: center;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card .sub-title {
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #34d399;
+            margin-bottom: 6px;
+        }
+
+        .result-card h2 {
+            font-size: 28px;
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            font-size: 20px;
+            color: #f1f5f9;
+            font-weight: 600;
+        }
+
+        .badge-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .badge {
+            background: rgba(51, 65, 85, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #cbd5e1;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .badge.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border-color: rgba(52, 211, 153, 0.3);
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 18px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            font-size: 14px;
+            color: #ffffff;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search-box:focus {
+            border-color: #34d399;
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2);
+        }
+
+        .action-btn-secondary {
+            padding: 12px 16px;
+            background: rgba(51, 65, 85, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn-secondary:hover {
+            background: rgba(71, 85, 105, 0.8);
+            color: #ffffff;
+        }
+
+        .symptoms-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-height: 420px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        /* Custom Scrollbar */
+        .symptoms-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+        .symptoms-grid::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 10px;
+        }
+        .symptoms-grid::-webkit-scrollbar-thumb {
+            background: rgba(51, 65, 85, 0.8);
+            border-radius: 10px;
+        }
+        .symptoms-grid::-webkit-scrollbar-thumb:hover {
+            background: rgba(16, 185, 129, 0.6);
+        }
+
+        .symptom-card {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 12px 14px;
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            background: rgba(15, 23, 42, 0.4);
+            user-select: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .symptom-card:hover {
+            border-color: rgba(52, 211, 153, 0.4);
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        .symptom-card.checked {
+            border-color: #34d399;
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .symptom-card label {
+            cursor: pointer;
+            font-size: 13.5px;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .symptom-card input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #10b981;
+            cursor: pointer;
+        }
+
+        .predict-btn {
+            width: 100%;
+            margin-top: 25px;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+            transition: all 0.2s ease-in-out;
+        }
+
+        .predict-btn:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            transform: translateY(-1px);
+            box-shadow: 0 12px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        .predict-btn:active {
+            transform: translateY(0);
+        }
+
+        .disclaimer {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 12.5px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 900px) {
+            .symptoms-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .symptoms-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 26px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            <div class="icon">🩺</div>
+            <h1>Disease Prediction System</h1>
+            <p>Select your symptoms below to get an AI-powered prediction of potential medical conditions.</p>
+        </div>
+
+        <div class="card">
+
+            {% if prediction %}
+            <div class="result-card">
+                <div class="sub-title">Predicted Condition</div>
+                <h2>{{ prediction }}</h2>
+            </div>
+            {% endif %}
+
+            <div class="section-header">
+                <h2>Select Symptoms</h2>
+                <div class="badge-group">
+                    <span class="badge" id="totalCount">{{ symptoms|length }} Symptoms Available</span>
+                    <span class="badge active" id="selectedBadge">0 Selected</span>
+                </div>
+            </div>
+
+            <form method="POST" id="predictionForm">
+
+                <div class="controls-row">
+                    <input type="text" id="search" class="search-box" placeholder="🔍 Search symptoms (e.g. fever, headache, cough)...">
+                    <button type="button" class="action-btn-secondary" id="clearBtn">Clear Selected</button>
+                </div>
+
+                <div class="symptoms-grid" id="symptomsGrid">
+                    {% for symptom in symptoms %}
+                    {% set is_selected = symptom in selected_symptoms %}
+                    <div class="symptom-card {% if is_selected %}checked{% endif %}">
+                        <label>
+                            <input type="checkbox" name="symptoms" value="{{ symptom }}" {% if is_selected %}checked{% endif %}>
+                            <span>{{ symptom.replace("_", " ").title() }}</span>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="predict-btn">
+                    🔍 Predict Disease
+                </button>
+
+            </form>
+
+            <div class="disclaimer">
+                ⚠️ <strong>Disclaimer:</strong> This application uses a Random Forest Machine Learning model for educational and demonstration purposes. It is not intended as a substitute for professional medical advice, diagnosis, or treatment.
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        const searchInput = document.getElementById("search");
+        const symptomCards = document.querySelectorAll(".symptom-card");
+        const selectedBadge = document.getElementById("selectedBadge");
+        const clearBtn = document.getElementById("clearBtn");
+
+        function updateSelectedCount() {
+            let count = 0;
+            symptomCards.forEach(card => {
+                const cb = card.querySelector('input[type="checkbox"]');
+                if (cb.checked) {
+                    count++;
+                    card.classList.add("checked");
+                } else {
+                    card.classList.remove("checked");
+                }
+            });
+            selectedBadge.textContent = `${count} Selected`;
+        }
+
+        // Live Search Filter
+        searchInput.addEventListener("input", function () {
+            const query = searchInput.value.toLowerCase().trim();
+
+            symptomCards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                if (text.includes(query)) {
+                    card.style.display = "flex";
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        });
+
+        // Toggle card style when checkbox changes
+        symptomCards.forEach(card => {
+            const checkbox = card.querySelector('input[type="checkbox"]');
+            checkbox.addEventListener("change", updateSelectedCount);
+        });
+
+        // Clear button
+        clearBtn.addEventListener("click", function () {
+            symptomCards.forEach(card => {
+                const cb = card.querySelector('input[type="checkbox"]');
+                cb.checked = false;
+            });
+            updateSelectedCount();
+        });
+
+        // Initialize count on page load
+        updateSelectedCount();
+    </script>
+
+</body>
+
+</html>

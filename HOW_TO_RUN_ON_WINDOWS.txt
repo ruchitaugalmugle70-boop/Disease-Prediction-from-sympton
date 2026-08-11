@@ -1,0 +1,45 @@
+========================================================================
+           HOW TO RUN THIS DISEASE PREDICTION APP ON WINDOWS
+========================================================================
+
+Hi! Follow these simple steps to run this project on your Windows PC:
+
+------------------------------------------------------------------------
+STEP 1: INSTALL PYTHON (If you don't already have it)
+------------------------------------------------------------------------
+1. Download Python from: https://www.python.org/downloads/
+2. When installing, VERY IMPORTANT:
+   Make sure to check the box that says "Add Python to PATH" at the bottom
+   of the installer window!
+3. Complete the Python installation.
+
+------------------------------------------------------------------------
+STEP 2: RUN THE APPLICATION
+------------------------------------------------------------------------
+1. Open this folder on your computer.
+2. Double-click the file named:   run_windows.bat
+
+   (Or right-click run_windows.bat and select "Open" / "Run")
+
+3. That's it!
+   - A command window will open.
+   - It will automatically set up Python packages required (Flask, pandas, scikit-learn).
+   - Your web browser will automatically open to http://127.0.0.1:5000/
+
+------------------------------------------------------------------------
+STEP 3: USING THE APP
+------------------------------------------------------------------------
+- Select any symptoms you have from the checklist (use the search box to filter symptoms easily).
+- Click "Predict Disease".
+- The AI model will display the predicted disease!
+- To close the app, simply close the command prompt window.
+
+------------------------------------------------------------------------
+TROUBLESHOOTING
+------------------------------------------------------------------------
+Q: I double-clicked run_windows.bat and it immediately closed or gave an error saying "python is not recognized".
+A: Python is not added to your system PATH. Re-run the Python installer, select "Modify", and check "Add Python to PATH".
+
+Q: Do I need to delete anything before zipping?
+A: No! The .gitignore and setup scripts handle virtual environment creation automatically on Windows.
+========================================================================
